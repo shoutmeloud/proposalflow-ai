@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProposalFlow AI — AI-Powered Proposal Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     VIEW: LOGIN
+══════════════════════════════════════════════════ -->
+<div id="view-login" class="view active">
+  <div class="login-bg">
+    <div class="login-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+  </div>
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-mark">PF</div>
+        <div>
+          <div class="logo-brand">ProposalFlow</div>
+          <div class="logo-sub">AI</div>
+        </div>
+      </div>
+      <h1 class="login-title">Welcome back</h1>
+      <p class="login-desc">Sign in to your AI proposal workspace</p>
+
+      <div id="login-error" class="form-error hidden"></div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="login-email" class="form-input" placeholder="you@company.com" value="demo@proposalflow.ai" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-password" class="form-input" placeholder="Your password" value="demo1234" />
+      </div>
+      <button id="login-btn" class="btn btn-primary btn-full">
+        <span class="btn-text">Sign In</span>
+        <span class="btn-loading hidden">Signing in…</span>
+      </button>
+
+      <div class="login-demo-hint">
+        <div class="demo-badge">DEMO</div>
+        <span>Email: <code>demo@proposalflow.ai</code> · Password: <code>demo1234</code></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SHARED NAVBAR (visible when logged in)
+══════════════════════════════════════════════════ -->
+<nav id="app-nav" class="app-nav hidden">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-mark sm">PF</div>
+      <span class="nav-brand">ProposalFlow <span class="nav-ai-tag">AI</span></span>
+    </div>
+    <div class="nav-center" id="nav-breadcrumb"></div>
+    <div class="nav-right">
+      <div class="nav-user" id="nav-user-info">
+        <div class="nav-avatar" id="nav-avatar">AJ</div>
+        <div class="nav-user-details">
+          <div class="nav-user-name" id="nav-user-name">Alex Johnson</div>
+          <div class="nav-user-co"  id="nav-user-company">Nexus Digital</div>
+        </div>
+      </div>
+      <button id="logout-btn" class="btn btn-ghost btn-sm">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════
+     VIEW: DASHBOARD
+══════════════════════════════════════════════════ -->
+<div id="view-dashboard" class="view hidden">
+  <div class="dashboard-hero">
+    <div class="hero-content">
+      <h2 class="hero-title">Your Proposals</h2>
+      <p class="hero-sub">AI-crafted proposals that close deals</p>
+    </div>
+    <button id="new-proposal-btn" class="btn btn-primary btn-lg">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+      New Proposal
+    </button>
+  </div>
+
+  <div class="dashboard-stats" id="dashboard-stats">
+    <div class="stat-card"><div class="stat-val" id="stat-total">0</div><div class="stat-label">Total Proposals</div></div>
+    <div class="stat-card"><div class="stat-val green" id="stat-accepted">0</div><div class="stat-label">Accepted</div></div>
+    <div class="stat-card"><div class="stat-val amber" id="stat-sent">0</div><div class="stat-label">Sent / Pending</div></div>
+    <div class="stat-card"><div class="stat-val muted" id="stat-draft">0</div><div class="stat-label">Drafts</div></div>
+  </div>
+
+  <div class="proposals-section">
+    <div id="proposals-empty" class="empty-state hidden">
+      <div class="empty-icon">📄</div>
+      <h3>No proposals yet</h3>
+      <p>Generate your first AI-powered proposal in under 2 minutes.</p>
+      <button class="btn btn-primary" onclick="showGenerator()">Create Your First Proposal</button>
+    </div>
+    <div id="proposals-grid" class="proposals-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     VIEW: GENERATOR (multi-step)
+══════════════════════════════════════════════════ -->
+<div id="view-generator" class="view hidden">
+  <div class="generator-shell">
+
+    <!-- Step indicator -->
+    <div class="step-indicator">
+      <div class="step-item active" data-step="1">
+        <div class="step-num">1</div><div class="step-label">Template</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="2">
+        <div class="step-num">2</div><div class="step-label">Details</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="3">
+        <div class="step-num">3</div><div class="step-label">Generate</div>
+      </div>
+    </div>
+
+    <!-- STEP 1: Template Selection -->
+    <div class="gen-step active" id="step-1">
+      <div class="step-header">
+        <h2 class="step-title">Choose a Template</h2>
+        <p class="step-desc">Select the proposal type that best matches your project</p>
+      </div>
+      <div class="template-grid" id="template-grid">
+        <!-- Populated by JS -->
+      </div>
+      <div class="step-footer">
+        <button class="btn btn-ghost" onclick="showDashboard()">Cancel</button>
+        <button id="step1-next" class="btn btn-primary" disabled onclick="goToStep(2)">
+          Continue <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Project Details -->
+    <div class="gen-step hidden" id="step-2">
+      <div class="step-header">
+        <h2 class="step-title">Project Details</h2>
+        <p class="step-desc">Tell the AI what it needs to write a winning proposal</p>
+      </div>
+      <div class="details-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Your Company Name <span class="req">*</span></label>
+            <input type="text" id="f-your-company" class="form-input" placeholder="e.g. Nexus Digital" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input type="text" id="f-your-name" class="form-input" placeholder="e.g. Alex Johnson" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Client Company <span class="req">*</span></label>
+            <input type="text" id="f-client-company" class="form-input" placeholder="e.g. RetailEdge Inc." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Client Contact Name</label>
+            <input type="text" id="f-client-name" class="form-input" placeholder="e.g. James Carter" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Title <span class="req">*</span></label>
+          <input type="text" id="f-project-title" class="form-input" placeholder="e.g. E-Commerce Platform Rebuild" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Description <span class="req">*</span></label>
+          <textarea id="f-project-desc" class="form-textarea" rows="4" placeholder="Describe the project, goals, current pain points, and what success looks like..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Budget Range</label>
+            <select id="f-budget" class="form-select">
+              <option value="">Select budget</option>
+              <option>Under $5,000</option>
+              <option>$5,000 – $10,000</option>
+              <option>$10,000 – $25,000</option>
+              <option>$25,000 – $50,000</option>
+              <option>$50,000 – $100,000</option>
+              <option>$100,000+</option>
+              <option>To be discussed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Timeline</label>
+            <select id="f-timeline" class="form-select">
+              <option value="">Select timeline</option>
+              <option>2 weeks</option>
+              <option>1 month</option>
+              <option>6 weeks</option>
+              <option>2 months</option>
+              <option>3 months</option>
+              <option>6 months</option>
+              <option>Ongoing / Retainer</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Key Requirements / Special Notes</label>
+            <textarea id="f-requirements" class="form-textarea" rows="2" placeholder="Any specific features, constraints, integrations, or deliverables to highlight..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Writing Tone</label>
+            <select id="f-tone" class="form-select">
+              <option value="Professional">Professional</option>
+              <option value="Friendly">Friendly &amp; Approachable</option>
+              <option value="Formal">Formal / Corporate</option>
+            </select>
+          </div>
+        </div>
+        <div id="form-error" class="form-error hidden"></div>
+      </div>
+      <div class="step-footer">
+        <button class="btn btn-ghost" onclick="goToStep(1)">← Back</button>
+        <button id="generate-btn" class="btn btn-primary btn-lg" onclick="generateProposal()">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.001z"/></svg>
+          Generate with AI
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Generating... -->
+    <div class="gen-step hidden" id="step-3">
+      <div class="generating-state">
+        <div class="gen-orb"></div>
+        <h2 class="gen-title">Crafting your proposal…</h2>
+        <p class="gen-sub">Claude AI is writing a bespoke, client-ready proposal</p>
+        <div class="gen-steps-list" id="gen-steps-list">
+          <div class="gen-step-item active" id="gstep-1">
+            <div class="gsi-dot"></div><span>Analyzing project context</span>
+          </div>
+          <div class="gen-step-item" id="gstep-2">
+            <div class="gsi-dot"></div><span>Structuring proposal sections</span>
+          </div>
+          <div class="gen-step-item" id="gstep-3">
+            <div class="gsi-dot"></div><span>Writing executive summary</span>
+          </div>
+          <div class="gen-step-item" id="gstep-4">
+            <div class="gsi-dot"></div><span>Generating deliverables &amp; timeline</span>
+          </div>
+          <div class="gen-step-item" id="gstep-5">
+            <div class="gsi-dot"></div><span>Finalizing pricing &amp; next steps</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     VIEW: PROPOSAL PREVIEW
+══════════════════════════════════════════════════ -->
+<div id="view-preview" class="view hidden">
+  <div class="preview-shell">
+
+    <div class="preview-toolbar">
+      <button class="btn btn-ghost btn-sm" onclick="showDashboard()">
+        ← Dashboard
+      </button>
+      <div class="preview-title-area">
+        <span id="preview-title-label">Proposal Preview</span>
+        <span class="preview-client-tag" id="preview-client-tag"></span>
+      </div>
+      <div class="preview-actions">
+        <div class="status-select-wrap">
+          <label class="form-label" style="margin:0;font-size:11px">Status:</label>
+          <select id="preview-status-select" class="form-select sm" onchange="updateStatus(this.value)">
+            <option value="draft">Draft</option>
+            <option value="sent">Sent</option>
+            <option value="accepted">Accepted</option>
+            <option value="declined">Declined</option>
+          </select>
+        </div>
+        <button id="dl-docx-btn" class="btn btn-secondary btn-sm" onclick="downloadExport('docx')">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          DOCX
+        </button>
+        <button id="dl-pdf-btn" class="btn btn-primary btn-sm" onclick="downloadExport('pdf')">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Document paper -->
+    <div class="proposal-document" id="proposal-document">
+      <!-- Populated by JS -->
+    </div>
+
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
